@@ -5,6 +5,7 @@ import {
   readWikiFile,
   copyAttachment,
   writeMarkdown,
+  applyModtime,
   ensureDir,
   getFiles,
 } from "./file-io";
@@ -85,6 +86,7 @@ const getAttachmentFiles = async (attachDir: string): Promise<string[]> => {
  * @param excludeBlockPlugins - Block plugins to exclude
  * @param stripComments - Whether to remove HTML comments
  * @param convertLsToLsx - Convert #ls/#ls2 to GROWI $lsx format
+ * @param preserveModtime - Preserve modtime from source file
  * @returns Output path if successful, null if failed
  */
 const processWikiFile = async (
@@ -94,6 +96,7 @@ const processWikiFile = async (
   excludeBlockPlugins: string[],
   stripComments: boolean,
   convertLsToLsx: boolean,
+  preserveModtime: boolean,
 ): Promise<{ success: boolean; outputPath?: string; error?: string }> => {
   try {
     const fileName = path.basename(filePath, ".txt");
@@ -123,6 +126,10 @@ const processWikiFile = async (
     // Write as markdown
     await writeMarkdown(outputPath, converted);
 
+    if (preserveModtime) {
+      await applyModtime(filePath, outputPath);
+    }
+
     return { success: true, outputPath };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
@@ -136,12 +143,14 @@ const processWikiFile = async (
  * @param filePath - Attachment file path
  * @param outputDir - Output directory path
  * @param encoding - File encoding
+ * @param preserveModtime - Preserve modtime from source file
  * @returns Output path if successful, null if failed
  */
 const processAttachmentFile = async (
   filePath: string,
   outputDir: string,
   encoding: string,
+  preserveModtime: boolean,
 ): Promise<{ success: boolean; outputPath?: string; error?: string }> => {
   try {
     const fileName = path.basename(filePath);
@@ -166,6 +175,10 @@ const processAttachmentFile = async (
     // Copy attachment
     await copyAttachment(filePath, destPath);
 
+    if (preserveModtime) {
+      await applyModtime(filePath, destPath);
+    }
+
     return { success: true, outputPath: destPath };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
@@ -183,6 +196,7 @@ const processAttachmentFile = async (
  * @param excludeBlockPlugins - Block plugins to exclude
  * @param stripComments - Whether to remove HTML comments
  * @param convertLsToLsx - Convert #ls/#ls2 to GROWI $lsx format
+ * @param preserveModtime - Preserve modtime from source files
  * @returns Conversion statistics
  */
 export const processConversion = async (
@@ -193,6 +207,7 @@ export const processConversion = async (
   excludeBlockPlugins: string[] = [],
   stripComments: boolean = false,
   convertLsToLsx: boolean = false,
+  preserveModtime: boolean = false,
 ): Promise<ConversionStats> => {
   let pagesConverted = 0;
   let pageErrors = 0;
@@ -220,6 +235,7 @@ export const processConversion = async (
       excludeBlockPlugins,
       stripComments,
       convertLsToLsx,
+      preserveModtime,
     );
     if (result.success) {
       console.log(`[SUCCESS] ${filePath} → ${result.outputPath} (converted)`);
@@ -232,7 +248,12 @@ export const processConversion = async (
 
   // Process attachments
   for (const filePath of attachmentFiles) {
-    const result = await processAttachmentFile(filePath, outputDir, encoding);
+    const result = await processAttachmentFile(
+      filePath,
+      outputDir,
+      encoding,
+      preserveModtime,
+    );
     if (result.success) {
       console.log(
         `[SUCCESS] ${filePath} → ${result.outputPath} (attachment copied)`,

@@ -56,6 +56,7 @@ npx @onozaty/pukiwiki-to-md -w <wiki-folder> -a <attach-folder> -o <output-folde
 | `--exclude-plugins <list>` | `-x` | (空) | 除外するカスタムブロックプラグインをカンマ区切りで指定 |
 | `--strip-comments` | `-s` | `false` | 出力からすべての HTML コメントを削除 |
 | `--convert-ls-to-lsx` | | `false` | PukiWiki の `#ls`/`#ls2` プラグインを GROWI の `$lsx` 形式に変換 |
+| `--preserve-modtime` | `-p` | `false` | 変換元の wiki ファイル・添付ファイルの更新日時(modtime)を出力ファイルに引き継ぐ |
 | `--help` | `-h` | | ヘルプを表示 |
 | `--version` | `-v` | | バージョン番号を表示 |
 

@@ -33,6 +33,7 @@ pukiwiki-to-md --wiki <wikiフォルダ> --attach <attachフォルダ> --output 
 | `--encoding` | `-e` | `utf-8` | 入力ファイルの文字エンコーディング |
 | `--exclude-plugins` | `-x` | (空) | カスタムブロックプラグインのカンマ区切りリスト |
 | `--strip-comments` | `-s` | `false` | HTMLコメントを出力から削除 |
+| `--preserve-modtime` | `-p` | `false` | 変換元ファイルの更新日時(modtime)を出力ファイルに引き継ぐ |
 | `--help` | `-h` | - | ヘルプを表示 |
 | `--version` | `-v` | - | バージョンを表示 |
 

@@ -324,4 +324,85 @@ describe("processConversion", () => {
     const outputContent = await fs.readFile(outputFile, "utf-8");
     expect(outputContent).toBe(attachmentContent);
   });
+
+  it("should preserve modtime of wiki file when preserveModtime is true", async () => {
+    await createTestFiles(wikiDir, {
+      "E38386E382B9E38388.txt": "Test content",
+    });
+
+    // Set a specific mtime on the source file
+    const sourceFile = path.join(wikiDir, "E38386E382B9E38388.txt");
+    const pastDate = new Date("2020-01-01T00:00:00Z");
+    await fs.utimes(sourceFile, pastDate, pastDate);
+
+    await processConversion(
+      wikiDir,
+      attachDir,
+      outputDir,
+      "utf-8",
+      [],
+      false,
+      false,
+      true,
+    );
+
+    const outputFile = path.join(outputDir, "テスト.md");
+    const outputStat = await fs.stat(outputFile);
+    expect(Math.floor(outputStat.mtimeMs / 1000)).toBe(
+      Math.floor(pastDate.getTime() / 1000),
+    );
+  });
+
+  it("should not preserve modtime when preserveModtime is false (default)", async () => {
+    await createTestFiles(wikiDir, {
+      "E38386E382B9E38388.txt": "Test content",
+    });
+
+    const sourceFile = path.join(wikiDir, "E38386E382B9E38388.txt");
+    const pastDate = new Date("2020-01-01T00:00:00Z");
+    await fs.utimes(sourceFile, pastDate, pastDate);
+
+    const before = Date.now();
+    await processConversion(wikiDir, attachDir, outputDir, "utf-8");
+    const after = Date.now();
+
+    const outputFile = path.join(outputDir, "テスト.md");
+    const outputStat = await fs.stat(outputFile);
+    // mtime should be around the conversion time, not the past date
+    expect(outputStat.mtimeMs).toBeGreaterThanOrEqual(before - 1000);
+    expect(outputStat.mtimeMs).toBeLessThanOrEqual(after + 1000);
+  });
+
+  it("should preserve modtime of attachment file when preserveModtime is true", async () => {
+    await createTestFiles(wikiDir, {
+      "E38386E382B9E38388.txt": "Test",
+    });
+    await createTestFiles(attachDir, {
+      E38386E382B9E38388_696D6167652E706E67: "fake image",
+    });
+
+    const attachSource = path.join(
+      attachDir,
+      "E38386E382B9E38388_696D6167652E706E67",
+    );
+    const pastDate = new Date("2020-06-15T12:00:00Z");
+    await fs.utimes(attachSource, pastDate, pastDate);
+
+    await processConversion(
+      wikiDir,
+      attachDir,
+      outputDir,
+      "utf-8",
+      [],
+      false,
+      false,
+      true,
+    );
+
+    const outputFile = path.join(outputDir, "テスト_attachment_image.png");
+    const outputStat = await fs.stat(outputFile);
+    expect(Math.floor(outputStat.mtimeMs / 1000)).toBe(
+      Math.floor(pastDate.getTime() / 1000),
+    );
+  });
 });

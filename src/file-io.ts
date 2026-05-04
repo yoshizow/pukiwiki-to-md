@@ -68,6 +68,22 @@ export const exists = async (filePath: string): Promise<boolean> => {
 };
 
 /**
+ * Apply modtime from source file to destination file.
+ * The destination's atime is preserved.
+ *
+ * @param sourcePath - Source file path (mtime is read from here)
+ * @param destPath - Destination file path (mtime is applied here)
+ */
+export const applyModtime = async (
+  sourcePath: string,
+  destPath: string,
+): Promise<void> => {
+  const sourceStat = await fs.stat(sourcePath);
+  const destStat = await fs.stat(destPath);
+  await fs.utimes(destPath, destStat.atime, sourceStat.mtime);
+};
+
+/**
  * Get all files in directory recursively
  *
  * @param dirPath - Directory path

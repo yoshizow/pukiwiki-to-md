@@ -56,6 +56,7 @@ npx @onozaty/pukiwiki-to-md -w <wiki-folder> -a <attach-folder> -o <output-folde
 | `--exclude-plugins <list>` | `-x` | (empty) | Comma-separated custom block plugins to exclude |
 | `--strip-comments` | `-s` | `false` | Remove all HTML comments from output |
 | `--convert-ls-to-lsx` | | `false` | Convert PukiWiki `#ls`/`#ls2` plugins to GROWI `$lsx` format |
+| `--preserve-modtime` | `-p` | `false` | Preserve modification time from source wiki and attachment files |
 | `--help` | `-h` | | Display help information |
 | `--version` | `-v` | | Display version number |
 

@@ -16,6 +16,7 @@ const program = new Command();
  * @param excludePlugins - Comma-separated custom plugins to exclude (default: empty string)
  * @param stripComments - Whether to remove HTML comments (default: false)
  * @param convertLsToLsx - Convert #ls/#ls2 to GROWI $lsx format (default: false)
+ * @param preserveModtime - Preserve modtime from source files (default: false)
  */
 export const main = async (
   wikiPath: string,
@@ -25,6 +26,7 @@ export const main = async (
   excludePlugins: string = "",
   stripComments: boolean = false,
   convertLsToLsx: boolean = false,
+  preserveModtime: boolean = false,
 ): Promise<void> => {
   // Validate input directories
   if (!(await exists(wikiPath))) {
@@ -57,6 +59,9 @@ export const main = async (
   if (convertLsToLsx) {
     console.log(`Convert ls/ls2 to lsx: enabled`);
   }
+  if (preserveModtime) {
+    console.log(`Preserve modtime: enabled`);
+  }
   console.log();
 
   // Process conversion
@@ -68,6 +73,7 @@ export const main = async (
     excludeBlockPlugins,
     stripComments,
     convertLsToLsx,
+    preserveModtime,
   );
 
   console.log();
@@ -107,6 +113,11 @@ program
     "Convert PukiWiki #ls/#ls2 plugins to GROWI $lsx format",
     false,
   )
+  .option(
+    "-p, --preserve-modtime",
+    "Preserve modification time from source wiki and attachment files",
+    false,
+  )
   .action(
     async (options: {
       wiki: string;
@@ -116,6 +127,7 @@ program
       excludePlugins: string;
       stripComments: boolean;
       convertLsToLsx: boolean;
+      preserveModtime: boolean;
     }) => {
       try {
         await main(
@@ -126,6 +138,7 @@ program
           options.excludePlugins,
           options.stripComments,
           options.convertLsToLsx,
+          options.preserveModtime,
         );
       } catch (error) {
         console.error(
